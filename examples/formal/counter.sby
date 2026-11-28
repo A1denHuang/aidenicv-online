@@ -1,0 +1,22 @@
+# 运行：sby -f counter.sby        （依次运行 bmc、prove、cover 三个任务）
+[tasks]
+bmc
+prove
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 20
+prove: mode prove
+cover: mode cover
+cover: depth 20
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal counter.sv
+prep -top counter
+
+[files]
+counter.sv

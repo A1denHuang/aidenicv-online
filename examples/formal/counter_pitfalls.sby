@@ -1,0 +1,23 @@
+# 运行：sby -f counter_pitfalls.sby
+#   cover_naive：cover 没有排除寄存器初值，第 1 步就“命中”
+#   bmc_bug    ：注入回绕缺陷，BMC 给出反例
+[tasks]
+cover_naive
+bmc_bug
+
+[options]
+cover_naive: mode cover
+cover_naive: depth 20
+bmc_bug: mode bmc
+bmc_bug: depth 20
+
+[engines]
+smtbmc z3
+
+[script]
+cover_naive: read -formal -DNAIVE_COVER counter.sv
+bmc_bug: read -formal -DBUG_WRAP counter.sv
+prep -top counter
+
+[files]
+counter.sv

@@ -1,0 +1,27 @@
+# 运行：sby -f induction.sby
+#   prove_plain ：k-induction，只有目标断言，归纳步失败，结果 UNKNOWN
+#   prove_helper：k-induction，加入辅助断言后证明通过
+#   prove_pdr   ：换用 PDR（IC3）引擎，不加辅助断言也能证明
+[tasks]
+prove_plain
+prove_helper
+prove_pdr
+
+[options]
+mode prove
+prove_plain: depth 10
+prove_helper: depth 10
+
+[engines]
+prove_plain: smtbmc z3
+prove_helper: smtbmc z3
+prove_pdr: abc pdr
+
+[script]
+prove_plain: read -formal induction.sv
+prove_helper: read -formal -DHELPER induction.sv
+prove_pdr: read -formal induction.sv
+prep -top induction
+
+[files]
+induction.sv

@@ -2,7 +2,7 @@
 title: CMOS 基础
 description: CMOS 数字电路的基础学习笔记
 date: 2026-09-09
-updated: 2026-09-09
+updated: 2026-11-28
 tags:
   - 数字电路
   - CMOS
@@ -100,7 +100,7 @@ $$P_{dynamic} = \alpha C_L V_{DD}^{2} f$$
 ## 延伸阅读
 
 - 上一篇：[[学习笔记/数字电路/index|数字电路索引]]
-- 下一篇：[[学习笔记/数字电路/时序分析|时序分析 Timing Analysis]]
+- 下一篇：[[学习笔记/数字电路/数制与补码|数制与补码]]
 - 相关笔记：[[学习笔记/SystemVerilog/学习笔记/index|SystemVerilog 学习笔记]]
 
 [^1]: 这里采用一阶模型帮助建立直觉；精确分析还需要考虑短沟道效应、寄生参数与工艺模型。

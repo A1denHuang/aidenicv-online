@@ -1,0 +1,5 @@
+# SymbiYosys 每个任务的输出目录
+counter_*/
+counter_pitfalls_*/
+induction_*/
+fifo_*/

@@ -1,0 +1,27 @@
+# 运行：sby -f fifo.sby
+#   prove ：无界证明全部断言
+#   cover ：生成写满、满后读出、指针回绕三条波形
+#   bug   ：注入“满了仍写入”缺陷，BMC 给出反例
+[tasks]
+prove
+cover
+bug
+
+[options]
+prove: mode prove
+cover: mode cover
+cover: depth 20
+bug: mode bmc
+bug: depth 12
+
+[engines]
+smtbmc z3
+
+[script]
+prove: read -formal fifo.sv
+cover: read -formal fifo.sv
+bug: read -formal -DBUG_OVERFLOW fifo.sv
+prep -top fifo
+
+[files]
+fifo.sv
