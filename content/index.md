@@ -9,6 +9,16 @@ tags:
 draft: false
 ---
 
+> [!abstract] 关于本站
+> 我是 **i蛋黄**。这是一个免费公开的数字 IC 验证笔记站，内容从数字电路、SystemVerilog、UVM、SVA 一直到形式验证和 CDC，示例代码尽量都在开源仿真器上跑通。希望对正在入门或准备面试的同学有用。
+>
+> **推荐从这里开始**
+> - [[项目记录/AXI4-Lite-Slave-UVM/index|AXI4-Lite Slave IP + UVM 验证平台]]：scoreboard、SVA、50 种子回归，以及功能覆盖率从 82.14% 闭环到 100% 的完整过程
+> - [[学习笔记/CDC与异步FIFO/04-异步FIFO验证|异步 FIFO 的 CDC 验证]]：一个数据比对全部通过、实际却出现上千次指针错误的同步缺陷
+> - [[项目记录/FIFO-RTL-Cocotb/index|同步 FIFO + cocotb]]：Python 参考模型、随机回归和 GitHub Actions CI
+>
+> [GitHub](https://github.com/A1denHuang)
+
 这里是一座持续生长的个人知识库，用来整理数字 IC、SystemVerilog、项目实践，以及那些值得反复回看的学习线索。
 
 > [!tip] 开始探索
@@ -30,6 +40,7 @@ draft: false
 - 🗂️ [[知识卡片/index|知识卡片]]：一个概念、一张卡片
 - 🌿 [[随笔/index|个人随笔]]：关于学习、工具与方法的思考
 - 🔖 [[资源收藏/index|资源收藏]]：免费标准文档、教程、开源工具与经典论文
+- 🧪 [[职业探索/index|职业探索]]：IC 验证之外的半导体岗位入门，目前有存储 PE 和设备 KEG
 - 📰 [[IC验证周报/index|IC 验证周报]]（已停更）：第 37–43 周共 7 期与[[IC验证周报/第37-43周知识合集|知识合集]]
 
 ## 最近更新
