@@ -485,3 +485,41 @@
     color: var(--dvq-bad);
   }
 }
+
+/* ---------- 进度备份 / 迁移 ---------- */
+.dvq-sync {
+  font-size: 0.88rem;
+  color: var(--gray);
+  summary {
+    cursor: pointer;
+    width: fit-content;
+  }
+  p {
+    margin: 0.4rem 0;
+  }
+}
+.dvq-sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+  button {
+    font-size: 0.85rem;
+    padding: 0.3rem 0.7rem;
+  }
+}
+.dvq-sync-text {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--lightgray);
+  border-radius: 8px;
+  background: var(--light);
+  font-family: var(--codeFont);
+  font-size: 0.8rem;
+  resize: vertical;
+}
+.dvq-sync-status {
+  color: var(--secondary);
+  min-height: 1.2em;
+}

@@ -1,0 +1,127 @@
+/* ICer PWA：安装提示、离线面板、提示条（配合 quartz/components/scripts/pwa.inline.ts） */
+
+.icer-install,
+.icer-toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  width: min(560px, calc(100vw - 24px));
+  box-sizing: border-box;
+  background: var(--light);
+  color: var(--darkgray);
+  border: 1px solid var(--lightgray);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+  font-family: var(--bodyFont);
+}
+
+.icer-install {
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 0.9rem;
+
+  .icer-install-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    strong {
+      color: var(--dark);
+      font-size: 0.95rem;
+    }
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: 1px solid var(--lightgray);
+    border-radius: 8px;
+    background: var(--light);
+    color: var(--dark);
+    padding: 0.4rem 0.8rem;
+  }
+  [data-icer="close"] {
+    border: none;
+    font-size: 1.3rem;
+    line-height: 1;
+    padding: 0.2rem 0.4rem;
+    color: var(--gray);
+  }
+}
+
+.icer-toast {
+  top: calc(12px + env(safe-area-inset-top));
+  padding: 0.6rem 0.9rem;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.icer-primary {
+  background: var(--secondary) !important;
+  border-color: var(--secondary) !important;
+  color: var(--light) !important;
+}
+
+#icer-offline {
+  margin: 1.25rem 0;
+}
+
+.icer-panel {
+  border: 1px solid var(--lightgray);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: 1px solid var(--lightgray);
+    border-radius: 8px;
+    background: var(--light);
+    color: var(--dark);
+    padding: 0.45rem 0.85rem;
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+  progress {
+    width: 100%;
+    margin-top: 0.75rem;
+    accent-color: var(--secondary);
+  }
+}
+
+.icer-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.6rem 1rem;
+  margin: 0 0 0.9rem;
+  div {
+    margin: 0;
+  }
+  dt {
+    font-size: 0.78rem;
+    color: var(--gray);
+  }
+  dd {
+    margin: 0.1rem 0 0;
+    color: var(--dark);
+  }
+}
+
+.icer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.icer-progress {
+  margin: 0.5rem 0 0;
+  font-size: 0.88rem;
+  color: var(--secondary);
+  min-height: 1.2em;
+}

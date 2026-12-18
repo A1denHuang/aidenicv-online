@@ -17,7 +17,7 @@ draft: false
 > - [[学习笔记/CDC与异步FIFO/04-异步FIFO验证|异步 FIFO 的 CDC 验证]]：一个数据比对全部通过、实际却出现上千次指针错误的同步缺陷
 > - [[项目记录/FIFO-RTL-Cocotb/index|同步 FIFO + cocotb]]：Python 参考模型、随机回归和 GitHub Actions CI
 >
-> [GitHub](https://github.com/A1denHuang)
+> 📱 [[ICer|安装 ICer 应用]]：可离线刷题、离线看笔记 · [GitHub](https://github.com/A1denHuang)
 
 这里是一座持续生长的个人知识库，用来整理数字 IC、SystemVerilog、项目实践，以及那些值得反复回看的学习线索。
 
@@ -45,6 +45,7 @@ draft: false
 
 ## 最近更新
 
+- 2026-12-18 · [[ICer|ICer 应用]]上线：本站可安装到手机或电脑，支持离线刷题与阅读、做题进度导出导入
 - 2026-12-18 · [[学习笔记/SystemVerilog/自测题库/index|SV 自测题库]]新增 70 道选择题（共 124 题），新开 [[学习笔记/UVM/自测题库/index|UVM 自测题库 · 12 题]]；刷题模块支持错题本与模拟自测
 - 2026-11-28 · [[学习笔记/形式验证/index|形式验证入门]]：4 篇，SymbiYosys 例子全部跑通，含归纳反例与同步 FIFO 证明
 - 2026-11-28 · [[学习笔记/CDC与异步FIFO/index|CDC 与异步 FIFO]]：5 篇，带亚稳态模型的双时钟测试，实测一个躲过数据比对的 CDC 缺陷

@@ -140,6 +140,19 @@ function mount(root: HTMLElement, data: Question[]) {
       <div class="dvq-stat"><span class="dvq-num" data-stat="rate"></span><span>掌握率</span></div>
       <button type="button" class="dvq-reset" data-act="reset">重置进度</button>
     </section>
+    <details class="dvq-sync">
+      <summary>备份 / 迁移做题进度</summary>
+      <p>把已掌握和错题记录导出成文件或一段文本，再在另一个浏览器、手机或 ICer 应用里导入。导入会与本机记录合并，同一道题保留较新的那条。</p>
+      <div class="dvq-sync-actions">
+        <button type="button" data-act="backup-file">导出为文件</button>
+        <button type="button" data-act="backup-copy">复制到剪贴板</button>
+        <button type="button" data-act="restore-file">从文件导入</button>
+        <input type="file" accept="application/json,.json,.txt" data-el="import-input" hidden />
+      </div>
+      <textarea class="dvq-sync-text" rows="3" placeholder="或者把导出的文本粘贴到这里" aria-label="粘贴进度文本"></textarea>
+      <div class="dvq-sync-actions"><button type="button" data-act="restore-text">导入粘贴的文本</button></div>
+      <p class="dvq-sync-status" data-el="sync-status" role="status"></p>
+    </details>
     <section class="dvq-filters" aria-label="筛选">
       <label>章节<select data-filter="chapter"><option value="all">全部章节</option>${chapters
         .map(([n, label]) => `<option value="${n}">${esc(label)}</option>`)
@@ -190,6 +203,57 @@ function mount(root: HTMLElement, data: Question[]) {
   let submitted = false
 
   const mode = () => val("mode") as "practice" | "mock"
+
+  // ---------- 进度导出 / 导入 ----------
+  const syncStatus = (msg: string) => ($('[data-el="sync-status"]').textContent = msg)
+
+  function buildBackup() {
+    // 导出本机全部题库的进度（SV、UVM 共用同一份记录）
+    const all = readJSON<Progress>(localStorage, STORAGE_KEY, progress)
+    return JSON.stringify({
+      app: "ICer",
+      kind: "quiz-progress",
+      version: 1,
+      savedAt: new Date().toISOString(),
+      progress: all,
+    })
+  }
+
+  function restoreBackup(raw: string) {
+    let incoming: Progress
+    try {
+      const obj = JSON.parse(raw.trim())
+      incoming = obj && obj.kind === "quiz-progress" ? obj.progress : obj
+      if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) throw new Error()
+    } catch {
+      syncStatus("无法识别这段内容，请确认是从 ICer 导出的进度。")
+      return
+    }
+    const local = readJSON<Progress>(localStorage, STORAGE_KEY, {})
+    let added = 0,
+      updated = 0
+    for (const [id, rec] of Object.entries(incoming)) {
+      if (!rec || (rec.status !== "mastered" && rec.status !== "wrong")) continue
+      const clean: Rec = {
+        status: rec.status,
+        wrongCount: Math.max(0, Number(rec.wrongCount) || 0),
+        updatedAt: Number(rec.updatedAt) || 0,
+        ...(typeof rec.lastChoice === "number" ? { lastChoice: rec.lastChoice } : {}),
+      }
+      const cur = local[id]
+      if (!cur) {
+        local[id] = clean
+        added++
+      } else if (clean.updatedAt > (cur.updatedAt || 0)) {
+        local[id] = { ...clean, wrongCount: Math.max(clean.wrongCount, cur.wrongCount || 0) }
+        updated++
+      }
+    }
+    progress = local
+    save()
+    applyFilters()
+    syncStatus(`导入完成：新增 ${added} 条，更新 ${updated} 条。`)
+  }
 
   function orderOf(q: ChoiceQ): number[] {
     let o = optionOrder.get(q.id)
@@ -497,6 +561,32 @@ function mount(root: HTMLElement, data: Question[]) {
         return choose(Number(btn.dataset.opt))
       case "submit":
         return submit()
+      case "backup-file": {
+        const blob = new Blob([buildBackup()], { type: "application/json" })
+        const a = document.createElement("a")
+        a.href = URL.createObjectURL(blob)
+        a.dataset.routerIgnore = "" // 不让 Quartz SPA 路由拦截 blob 链接
+        a.download = `ICer-进度-${new Date().toISOString().slice(0, 10)}.json`
+        document.body.append(a)
+        a.click()
+        a.remove()
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+        return syncStatus("已导出进度文件。")
+      }
+      case "backup-copy":
+        return void navigator.clipboard
+          ?.writeText(buildBackup())
+          .then(() => syncStatus("已复制到剪贴板，可以粘贴到另一台设备的导入框里。"))
+          .catch(() => {
+            const ta = root.querySelector<HTMLTextAreaElement>(".dvq-sync-text")!
+            ta.value = buildBackup()
+            ta.select()
+            syncStatus("无法自动复制，已把内容放进下面的文本框，请手动复制。")
+          })
+      case "restore-file":
+        return $<HTMLInputElement>('[data-el="import-input"]').click()
+      case "restore-text":
+        return restoreBackup(root.querySelector<HTMLTextAreaElement>(".dvq-sync-text")!.value)
       case "reset":
         if (confirm("确定清空本题库的做题进度和错题记录吗？此操作无法撤销。")) {
           for (const q of data) delete progress[q.id]
@@ -507,7 +597,14 @@ function mount(root: HTMLElement, data: Question[]) {
   })
 
   root.addEventListener("change", (e) => {
-    if ((e.target as HTMLElement).matches("[data-filter]")) applyFilters()
+    const t = e.target as HTMLElement
+    if (t.matches("[data-filter]")) applyFilters()
+    if (t.matches('[data-el="import-input"]')) {
+      const input = t as HTMLInputElement
+      const file = input.files?.[0]
+      if (file) file.text().then(restoreBackup)
+      input.value = ""
+    }
   })
 
   root.addEventListener("input", (e) => {

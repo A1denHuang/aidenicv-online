@@ -90,6 +90,18 @@ export default (() => {
         )}
 
         <link rel="icon" href={iconPath} />
+        {/* ICer PWA：manifest 与 iOS 主屏幕元信息（文件由 scripts/build-pwa.mjs 生成） */}
+        <link rel="manifest" href={joinSegments(baseDir, "manifest.webmanifest")} />
+        <link
+          rel="apple-touch-icon"
+          href={joinSegments(baseDir, "static/pwa/apple-touch-icon.png")}
+        />
+        <meta name="theme-color" content="#faf8f8" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="ICer" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="description" content={description} />
         <meta name="generator" content="Quartz" />
 

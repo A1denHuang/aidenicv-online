@@ -8,6 +8,8 @@ import spaRouterScript from "../../components/scripts/spa.inline"
 import popoverScript from "../../components/scripts/popover.inline"
 // @ts-ignore: inline scripts are bundled as text.
 import quizScript from "../../components/scripts/quiz.inline"
+// @ts-ignore: inline scripts are bundled as text.
+import pwaScript from "../../components/scripts/pwa.inline"
 import baseStyles from "../../styles/base.scss"
 import customStyles from "../../styles/custom.scss"
 import popoverStyle from "../../components/styles/popover.scss"
@@ -85,6 +87,7 @@ async function joinScripts(scripts: string[]): Promise<string> {
 
 function addGlobalPageResources(ctx: BuildCtx, componentResources: ComponentResources) {
   componentResources.afterDOMLoaded.push(quizScript)
+  componentResources.afterDOMLoaded.push(pwaScript)
   const cfg = ctx.cfg.configuration
 
   // popovers
