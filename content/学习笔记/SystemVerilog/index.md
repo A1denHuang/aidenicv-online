@@ -9,7 +9,7 @@ draft: false
 
 # SystemVerilog
 
-- [[学习笔记/SystemVerilog/自测题库/index|SV 自测题库 · 54 题]]：27 道八股原题与 27 道扩展练习，答案折叠自测。
+- [[学习笔记/SystemVerilog/自测题库/index|SV 自测题库 · 124 题]]：54 道问答题与 70 道选择题，在线刷题并记录错题。
 
 
 ## 系统学习

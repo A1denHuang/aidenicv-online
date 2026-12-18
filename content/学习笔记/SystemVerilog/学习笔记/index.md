@@ -25,6 +25,6 @@ aliases:
 ## 面试与自测
 
 - [[学习笔记/SystemVerilog/学习笔记/面试八股|SV 面试八股]]：原笔记中的面试问答与知识点归纳。
-- [[学习笔记/SystemVerilog/自测题库/index|SV 自测题库 · 54 题]]：原题和扩展练习，答案默认折叠。
+- [[学习笔记/SystemVerilog/自测题库/index|SV 自测题库 · 124 题]]：问答题与选择题，在线刷题并记录错题。
 
 [[学习笔记/SystemVerilog/index|返回 SystemVerilog 栏目]]

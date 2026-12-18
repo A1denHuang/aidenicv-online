@@ -1,0 +1,1862 @@
+[
+  {
+    "id": "sv-mcq-02-01",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.1.1 logic 与 wire 驱动规则",
+    "kind": "概念辨析",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "在 SystemVerilog 中，关于 logic 与 wire 的区别，以下说法正确的是？",
+    "code": null,
+    "options": [
+      "logic 是 net（线网）类型，可以有多个驱动源并自动完成线与/线或解析",
+      "logic 是 variable（变量）类型，既可被过程赋值，也可被单一连续赋值或门级单元驱动",
+      "wire 可以直接放在 always_ff 块的左侧进行过程赋值",
+      "在模块端口声明双向 inout 总线时，推荐使用 logic 替代 wire"
+    ],
+    "answer": 1,
+    "explanation": "logic 属于 variable 类型，只能有一个结构性驱动源；wire 属于 net 类型，支持多驱动解析，inout 和三态总线必须使用 wire。",
+    "optionNotes": [
+      "错误：logic 是 variable（变量），不支持多驱动解析。",
+      "正确：logic 改进了 reg，允许过程赋值、单个连续赋值、门级单元或模块输出驱动。",
+      "错误：wire 是 net，不能在过程块（always/initial）左侧被赋值。",
+      "错误：inout 双向端口和三态总线通常存在多驱动，必须使用 wire。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-02",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.1.1 logic 与 wire 驱动规则",
+    "kind": "代码找茬",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "观察以下 RTL 代码，编译或仿真时最可能出现什么问题？",
+    "code": "module bus_mux(input logic sel, a, b, output logic bus_out);\nassign bus_out = sel ? a : 1'bz;\nassign bus_out = (!sel) ? b : 1'bz;\nendmodule",
+    "options": [
+      "完全正常，logic 会自动解析两个三态驱动源",
+      "报错：logic 类型的 bus_out 存在多个连续赋值驱动源，应将其改为 wire",
+      "报错：logic 类型不能赋值为 1'bz",
+      "报错：assign 语句左侧不能出现 logic 类型"
+    ],
+    "answer": 1,
+    "explanation": "logic 是四态变量（支持 0/1/X/Z），可以被单一 assign 驱动，但绝不允许有多个结构性驱动源。",
+    "optionNotes": [
+      "错误：logic 没有多驱动解析能力。",
+      "正确：两个 assign 同时驱动 bus_out 属于多驱动，必须使用 wire。",
+      "错误：logic 是四态类型，完全支持 0/1/X/Z。",
+      "错误：单一 assign 驱动 logic 是 SystemVerilog 的合法特性。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-03",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.1.2 双状态数据类型与 byte 符号陷阱",
+    "kind": "概念辨析",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "以下 SystemVerilog 数据类型中，哪一组全部属于“双状态、有符号”类型？",
+    "code": null,
+    "options": [
+      "bit、byte、int",
+      "byte、shortint、int、longint",
+      "logic、byte、int",
+      "bit [7:0]、int unsigned、longint"
+    ],
+    "answer": 1,
+    "explanation": "SV 中 byte (8b)、shortint (16b)、int (32b)、longint (64b) 默认均为双状态、有符号类型；bit 和 logic 默认无符号。",
+    "optionNotes": [
+      "错误：bit 默认是无符号（unsigned）类型。",
+      "正确：这四种整型都是双状态（0/1）且默认有符号（signed）。",
+      "错误：logic 是四状态（0/1/X/Z）且默认无符号。",
+      "错误：bit [7:0] 和 int unsigned 都是无符号类型。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-04",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.1.2 双状态数据类型与 byte 符号陷阱",
+    "kind": "代码分析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "在随机化或赋值时使用 byte b = 8'd200;，下列说法正确的是？",
+    "code": "byte b = 8'd200;\nbit [7:0] u = 8'd200;\ninitial $display(\"b=%0d, u=%0d\", b, u);",
+    "options": ["b=200, u=200", "b=-56, u=200", "b=127, u=200", "b=-56, u=-56"],
+    "answer": 1,
+    "explanation": "byte 是 8 位有符号类型，范围为 -128~127。200 的二进制为 1100_1000，按补码解释为 200 - 256 = -56。",
+    "optionNotes": [
+      "错误：byte 最大正值仅为 127，无法表示 +200。",
+      "正确：想要表示 0~255 必须使用 bit [7:0] 或 byte unsigned。",
+      "错误：SV 不会做饱和截断到 127，而是按补码解释。",
+      "错误：bit [7:0] 是无符号类型，值为 200。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-05",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.1.3 四态转二态与 \\$isunknown()",
+    "kind": "概念辨析",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "在验证平台中检查 DUT 输出信号是否含有 X 或 Z 态，最可靠的做法是？",
+    "code": null,
+    "options": [
+      "将 DUT 输出连接到 bit 类型变量，再判断该变量是否为 0",
+      "直接对 logic 四态信号调用 $isunknown(sig)，返回 1 表示含有 X/Z",
+      "用 sig == 1'bx 进行判断",
+      "用 $size(sig) 检测未知态"
+    ],
+    "answer": 1,
+    "explanation": "四态信号赋给 bit 会将 X/Z 悄悄转为 0；而 == 比较遇到 X 会返回 X（在 if 中等同于假）。$isunknown() 遇到任意位为 X/Z 都会返回 1。",
+    "optionNotes": [
+      "错误：bit 会吞掉 X/Z，掩盖 DUT 复位遗漏或驱动冲突。",
+      "正确：$isunknown() 是专门检查任意比特是否为 X/Z 的系统函数。",
+      "错误：== 遇到 X 返回 X 而不是 1，if (sig == 1'bx) 无法进入真分支（需用 ===）。",
+      "错误：$size() 返回数组或向量宽度，与 X/Z 无关。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-06",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.1.3 四态转二态与 \\$isunknown()",
+    "kind": "代码分析",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "执行以下测试代码后，控制台会打印什么内容？",
+    "code": "logic [3:0] d_out = 4'b10x1;\nbit [3:0] b_val;\ninitial begin\nb_val = d_out;\nif ($isunknown(b_val)) $display(\"A\");\nelse if ($isunknown(d_out)) $display(\"B\");\nelse $display(\"C\");\nend",
+    "options": ["A", "B", "C", "编译报错，logic 不能直接赋值给 bit"],
+    "answer": 1,
+    "explanation": "d_out 含 x，但赋值给双状态变量 b_val 后 x 被转成 0，所以 $isunknown(b_val) 返回 0；而 $isunknown(d_out) 返回 1。",
+    "optionNotes": [
+      "错误：b_val 已经是二态值 4'b1001，不含 X/Z。",
+      "正确：先检查 b_val 为假，再检查 d_out 为真，打印 B。",
+      "错误：d_out 本身仍保留了 x 态。",
+      "错误：SV 允许四态与二态之间直接赋值。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-07",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.2.1–2.2.4 定宽数组初始化、foreach 与聚合操作",
+    "kind": "语法正误",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "声明二维定宽数组 int md[2][3]; 后，以下哪种 foreach 写法是 SystemVerilog 的正确语法？",
+    "code": null,
+    "options": [
+      "foreach (md[i][j]) $display(md[i][j]);",
+      "foreach (md[i, j]) $display(md[i][j]);",
+      "foreach (md[i] [j]) $display(md[i, j]);",
+      "foreach (i, j in md) $display(md[i][j]);"
+    ],
+    "answer": 1,
+    "explanation": "SV 规定多维数组的 foreach 必须在同一个方括号内用逗号隔开下标：foreach (md[i, j])。",
+    "optionNotes": [
+      "错误：foreach 不能写成多个方括号 [i][j]。",
+      "正确：同一方括号内用逗号分隔各维度下标。",
+      "错误：方括号写法和元素访问下标写法均错误。",
+      "错误：这是 Python 风格伪代码，不是 SV 语法。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-08",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.2.1–2.2.4 定宽数组初始化、foreach 与聚合操作",
+    "kind": "代码分析",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "执行以下定宽数组初始化代码后，descend 数组的 5 个元素值依次是什么？",
+    "code": "int descend[5] = '{0:9, 1:8, default:1};\ninitial $display(\"%p\", descend);",
+    "options": [
+      "'{9, 8, 0, 0, 0}",
+      "'{9, 8, 1, 1, 1}",
+      "'{1, 1, 1, 9, 8}",
+      "编译报错，default 只能用于结构体"
+    ],
+    "answer": 1,
+    "explanation": "按下标赋值的数组常量 '{0:9, 1:8, default:1} 会把下标 0、1 设为 9、8，其余未指定的元素都取 default 值 1。注意：位置写法和 key:value/default 写法不能混在同一个 '{...} 中，'{9, 8, default:1} 在多数仿真器上会报错。",
+    "optionNotes": [
+      "错误：显式指定了 default: 1，不会取 int 的默认值 0。",
+      "正确：未显式赋值的后三个元素都为 1。",
+      "错误：位置赋值从下标 0 开始，不是从末尾开始。",
+      "错误：default 可以用于数组的赋值模式（assignment pattern），不只用于结构体。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-09",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.2.6 packed 合并数组 vs unpacked 非合并数组",
+    "kind": "概念辨析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "关于 SystemVerilog 中合并数组（packed）与非合并数组（unpacked）的区别，说法正确的是？",
+    "code": null,
+    "options": [
+      "维度写在变量名右边的是 packed 数组，写在变量名左边的是 unpacked 数组",
+      "packed 数组在内存中是连续的比特流，可以整体当成向量做算术运算或用 @ 等待变化",
+      "unpacked 数组可以直接使用 @(arr) 等待数组内任意元素变化",
+      "类句柄（class handle）可以放进 packed 数组中连续存储"
+    ],
+    "answer": 1,
+    "explanation": "变量名左边（类型与变量名之间）是 packed 维度，连续存储且可整体运算/@ 等待；右边是 unpacked 维度。",
+    "optionNotes": [
+      "错误：左右位置说反了。",
+      "正确：packed 维度连续紧密排列，适合整体向量操作。",
+      "错误：@ 事件控制只能用于标量或 packed 数组。",
+      "错误：packed 数组只能由可打包的位类型组成，不能放类句柄。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-10",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.2.6 packed 合并数组 vs unpacked 非合并数组",
+    "kind": "代码分析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "对于混合数组 bit [31:0] mem [0:255];，若想访问下标为 3 的 word 的低 8 位，应如何书写？",
+    "code": "bit [31:0] mem [0:255];",
+    "options": ["mem[7:0][3]", "mem[3][7:0]", "mem[3, 7:0]", "mem[255:0][3]"],
+    "answer": 1,
+    "explanation": "混合数组索引顺序是：先用右边的 unpacked 下标选元素（第 3 个 word），再用左边的 packed 下标选位域（低 8 位）。",
+    "optionNotes": [
+      "错误：先索引了 packed 维度，顺序颠倒。",
+      "正确：先 unpacked 后 packed，mem[3][7:0] 完全正确。",
+      "错误：逗号用于多维 foreach，不用于普通切片索引。",
+      "错误：维度顺序与语法均不正确。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-11",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.3 动态数组与扩容机制",
+    "kind": "代码分析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "执行以下动态数组操作后，dyn.size()、dyn[0] 和 d2[0] 的值分别是多少？",
+    "code": "int dyn[], d2[];\ninitial begin\ndyn = new[3];\ndyn = '{10, 20, 30};\nd2 = dyn;\nd2[0] = 99;\ndyn = new[5](dyn);\nend",
+    "options": [
+      "dyn.size()=5, dyn[0]=99, d2[0]=99",
+      "dyn.size()=5, dyn[0]=10, d2[0]=99",
+      "dyn.size()=5, dyn[0]=0, d2[0]=99",
+      "dyn.size()=3, dyn[0]=10, d2[0]=99"
+    ],
+    "answer": 1,
+    "explanation": "动态数组赋值 d2 = dyn; 是独立复制（不共享内存），改 d2[0] 不影响 dyn[0]；new[5](dyn) 扩容至 5 并保留旧值。",
+    "optionNotes": [
+      "错误：误以为 d2 = dyn; 是句柄共享。",
+      "正确：d2 与 dyn 相互独立，且 new[5](dyn) 保留了前 3 个元素。",
+      "错误：只有写成 dyn = new[5];（省略括号里的 dyn）才会丢失旧数据变 0。",
+      "错误：dyn 已经扩容为 5。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-12",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.3 动态数组与扩容机制",
+    "kind": "概念辨析",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "关于动态数组的扩容与内存操作，以下说法错误的是？",
+    "code": null,
+    "options": [
+      "dyn = new[N](dyn); 可以扩容并保留原有数据，新元素取类型默认值",
+      "如果 N 小于原数组长度，new[N](dyn) 会只保留前 N 个元素",
+      "动态数组的 new[N] 和类对象的 new() 是完全相同的构造语法，可以互换",
+      "dyn.delete(); 可以清空动态数组并释放其空间"
+    ],
+    "answer": 2,
+    "explanation": "new[N]（方括号）是动态数组专用空间分配；new()（圆括号）是类对象的构造函数调用，二者不可互换。",
+    "optionNotes": [
+      "正确描述：这是动态数组保值扩容的标准写法。",
+      "正确描述：缩容时复制放得下的前 N 个元素。",
+      "错误（本题答案）：方括号分配数组元素，圆括号创建类实例。",
+      "正确描述：delete() 删除动态数组所有元素。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-13",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.4 队列 Queue",
+    "kind": "代码分析",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "执行以下队列操作后，队列 q 的最终内容以及 j 的值分别是？",
+    "code": "int q[$] = {0, 2, 5};\nint j;\ninitial begin\nq.insert(1, 1);\nq.push_front(6);\nj = q.pop_back();\nend",
+    "options": [
+      "q={6, 0, 1, 2}, j=5",
+      "q={0, 1, 2, 6}, j=5",
+      "q={6, 0, 1, 5}, j=2",
+      "编译报错，队列初始化必须加单引号 '{0, 2, 5}"
+    ],
+    "answer": 0,
+    "explanation": "队列常量不需要单引号；insert(1,1) 得 {0,1,2,5}；push_front(6) 得 {6,0,1,2,5}；pop_back() 弹出队尾 5。",
+    "optionNotes": [
+      "正确：严格按步骤模拟首尾操作即可得出。",
+      "错误：push_front 是插入队首，不是队尾。",
+      "错误：pop_back 弹出的是队尾元素 5，而非 2。",
+      "错误：SV 中队列常量不需要单引号，直接写 {0, 2, 5}。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-14",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.4 队列 Queue",
+    "kind": "场景选型",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "在搭建 Scoreboard（记分板）事务缓冲区时，为何优先使用队列 q[$] 而非链表或定宽数组？",
+    "code": null,
+    "options": [
+      "因为队列首尾插入/删除的时间复杂度为 O(1)，且可自动伸缩",
+      "因为队列在中间任意位置插入/删除元素也是 O(1)",
+      "因为定宽数组不支持使用 foreach 遍历",
+      "因为队列比关联数组更适合存储 64 位稀疏地址空间"
+    ],
+    "answer": 0,
+    "explanation": "队列首尾增删为 O(1) 且动态伸缩，非常适合 FIFO、Scoreboard 等场景；中间增删为 O(n)，超大稀疏地址应用关联数组。",
+    "optionNotes": [
+      "正确：自动伸缩 + 首尾 O(1) 是队列最大的优势。",
+      "错误：队列在中间插入/删除需要搬移元素，时间复杂度为 O(n)。",
+      "错误：定宽数组完全支持 foreach。",
+      "错误：64 位稀疏地址空间必须用关联数组，队列会按连续下标分配而爆内存。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-15",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.5 关联数组 Associative Array",
+    "kind": "概念辨析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "关于 SystemVerilog 关联数组（Associative Array）的特性与好习惯，说法正确的是？",
+    "code": null,
+    "options": [
+      "关联数组在声明时就会为整个地址范围预先分配连续内存",
+      "关联数组的键（key）只能是整数类型，不能是 string 或 enum",
+      "读取关联数组前推荐先调用 exists(key) 检查，避免把“键不存在返回默认值 0”误判为真实存了 0",
+      "关联数组不支持使用 foreach 遍历，只能用 for (int i=0; i<num(); i++) 遍历"
+    ],
+    "answer": 2,
+    "explanation": "关联数组按需分配空间，键可为 bit 向量、string、enum 等；读取不存在的键会返回默认值，因此先 exists() 是核心工程习惯。",
+    "optionNotes": [
+      "错误：只在写入具体键时才按需分配空间，不会预分配整个范围。",
+      "错误：关联数组非常常用 string 或 enum 作为索引。",
+      "正确：能有效区分“缺失项”和“值为 0 的项”。",
+      "错误：关联数组支持 foreach 和 first()/next() 遍历，但不能用连续整数下标 for 循环。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-16",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.5 关联数组 Associative Array",
+    "kind": "代码分析",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "使用 first(idx) 与 next(idx) 遍历关联数组 assoc 时，以下哪种写法最安全（能正确处理空数组和单元素数组）？",
+    "code": null,
+    "options": [
+      "do $display(assoc[idx]); while (assoc.next(idx));",
+      "if (assoc.first(idx)) do $display(\"%h\", assoc[idx]); while (assoc.next(idx));",
+      "while (assoc.first(idx)) $display(assoc[idx]);",
+      "for (idx = assoc.first(); idx <= assoc.last(); idx++) $display(assoc[idx]);"
+    ],
+    "answer": 1,
+    "explanation": "必须先用 if (assoc.first(idx)) 判断数组非空并定位到第一个键，再进入 do...while (assoc.next(idx)) 循环。",
+    "optionNotes": [
+      "错误：若 assoc 为空，idx 未初始化就会先执行一次访问。",
+      "正确：这是 SV 关联数组遍历的标准安全模板。",
+      "错误：assoc.first(idx) 每次都会重置到第一个键，导致死循环。",
+      "错误：关联数组的键可能稀疏甚至为字符串，不能用 idx++ 遍历。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-17",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.7 数组方法（缩减、定位、排序）",
+    "kind": "代码分析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "已知 bit on[5] = '{1, 1, 1, 1, 0};，以下哪行代码能正确打印出元素之和 4（而不是溢出后的 0）？",
+    "code": "bit on[5] = '{1, 1, 1, 1, 0};",
+    "options": [
+      "$display(\"%0d\", on.sum());",
+      "$display(\"%0d\", on.sum() with (int'(item)));",
+      "$display(\"%0d\", on.and());",
+      "$display(\"%0d\", on.find());"
+    ],
+    "answer": 1,
+    "explanation": "单比特数组的 sum() 结果也是单比特（1+1+1+1=4 截断为 0）。使用 with (int'(item)) 可将求和位宽扩展为 32 位 int。",
+    "optionNotes": [
+      "错误：单比特求和会溢出成 0。",
+      "正确：with (int'(item)) 显式扩展了参与求和的表达式位宽。",
+      "错误：and() 是按位与缩减，结果仍为 0。",
+      "错误：find() 是定位方法，需配合 with 条件返回队列。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-18",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.7 数组方法（缩减、定位、排序）",
+    "kind": "概念辨析",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "关于 int d[] = '{9, 1, 8, 3, 4, 4}; 上的定位与排序方法，说法正确的是？",
+    "code": null,
+    "options": [
+      "d.find() with (item > 3) 会直接修改原数组 d",
+      "d.sort() 会返回一个排序后的新队列，原数组 d 保持不变",
+      "d.find_index() with (item == 4) 返回的队列是 {4, 5}",
+      "d.reverse() 和 d.shuffle() 都必须带上 with 条件表达式"
+    ],
+    "answer": 2,
+    "explanation": "定位方法（find/find_index/min/max/unique）创建并返回新队列，不改原数组；排序方法（sort/rsort/reverse/shuffle）直接修改原数组。",
+    "optionNotes": [
+      "错误：find() 创建新队列返回，不修改原数组。",
+      "错误：sort() 直接原地修改原数组 d。",
+      "正确：元素 4 位于下标 4 和 5，find_index 返回索引队列 {4, 5}。",
+      "错误：reverse() 和 shuffle() 不能带 with 子句。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-19",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.9 typedef 自定义类型",
+    "kind": "语法正误",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "使用 typedef 定义一个包含 5 个 int 元素的定宽数组类型，以下哪种写法是正确的？",
+    "code": null,
+    "options": [
+      "typedef int[5] fixed_array5;",
+      "typedef int fixed_array5[5];",
+      "typedef [5] int fixed_array5;",
+      "typedef fixed_array5 int[5];"
+    ],
+    "answer": 1,
+    "explanation": "在 SV 中用 typedef 定义非合并数组类型时，数组维度必须写在类型别名（fixed_array5）的后面。",
+    "optionNotes": [
+      "错误：这是常见错写法，维度不能紧跟在 int 后（除非是 packed）。",
+      "正确：typedef int fixed_array5[5];。",
+      "错误：语法错误。",
+      "错误：类型与别名顺序颠倒。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-20",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.9 typedef 自定义类型",
+    "kind": "概念辨析",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "关于 SV 工程中自定义类型后缀命名约定与 `define/parameter/typedef 的对比，说法错误的是？",
+    "code": null,
+    "options": [
+      "约定俗成的后缀：自定义类型用 _t，结构体用 _s，枚举用 _e",
+      "创建类型别名时，优先使用 typedef 而不是 `define 宏",
+      "const 局部变量在声明初始化后，在作用域内不可再被修改",
+      "`define 具有局部作用域，不会造成全局命名冲突"
+    ],
+    "answer": 3,
+    "explanation": "`define 是全局文本替换，没有作用域概念，容易产生命名冲突，工程中应尽量用 parameter、typedef 或 const 替代。",
+    "optionNotes": [
+      "正确描述：清晰的后缀能极大提升代码可读性。",
+      "正确描述：typedef 有类型检查且尊重作用域。",
+      "正确描述：const 用于声明只读常量。",
+      "错误（本题答案）：`define 是全局预处理宏，没有作用域隔离。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-21",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.10 struct 与 packed struct",
+    "kind": "概念辨析",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "在描述硬件寄存器或总线指令字段时，为何优先使用 packed struct 而非普通 struct？",
+    "code": null,
+    "options": [
+      "因为 packed struct 成员之间有空隙，方便调试",
+      "因为 packed struct 所有成员紧密排列成连续比特流，可以整体作为一个向量赋值或比较",
+      "因为 packed struct 可以包含 string 和 class handle 等动态成员",
+      "因为普通 struct 不支持用 typedef 定义别名"
+    ],
+    "answer": 1,
+    "explanation": "packed struct 连续无空隙存储，可整体当成向量操作（如 24'hff_80_00）；它要求所有成员必须是可打包的位类型。",
+    "optionNotes": [
+      "错误：有空隙的是普通 unpacked struct。",
+      "正确：非常适合映射寄存器、包头等硬件位域。",
+      "错误：string 和 class handle 不可打包，不能放进 packed struct。",
+      "错误：普通 struct 同样支持 typedef。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-22",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.10 struct 与 packed struct",
+    "kind": "代码分析",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "已知以下 packed struct 定义与赋值，p.r 和 p.b 的值分别是？",
+    "code": "typedef struct packed {\nbit [7:0] r, g, b;\n} pixel_p_s;\npixel_p_s p;\ninitial p = 24'hFF_80_12;",
+    "options": [
+      "p.r = 8'hFF, p.b = 8'h12",
+      "p.r = 8'h12, p.b = 8'hFF",
+      "p.r = 8'hFF, p.b = 8'h80",
+      "编译报错，struct 不能直接赋 24 位十六进制数"
+    ],
+    "answer": 0,
+    "explanation": "在 packed struct 中，第一个声明的成员位于最高位（MSB），最后一个成员位于最低位（LSB）。",
+    "optionNotes": [
+      "正确：r 占据 [23:16]=FF，g 占据 [15:8]=80，b 占据 [7:0]=12。",
+      "错误：高低位顺序理解反了。",
+      "错误：8'h80 是中间成员 g 的值。",
+      "错误：packed struct 可以直接当成 24 位向量赋值。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-23",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.11 类型转换与流操作符 {\\>\\>{}} / {\\<\\<{}}",
+    "kind": "代码分析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "执行以下流操作符代码后，两个 int 变量 h1 和 h2 的十六进制值分别是？",
+    "code": "bit [7:0] j[4] = '{8'h0a, 8'h0b, 8'h0c, 8'h0d};\nint h1, h2;\ninitial begin\nh1 = {>>{j}};\nh2 = {<<byte{j}};\nend",
+    "options": [
+      "h1 = 32'h0a0b0c0d, h2 = 32'h0d0c0b0a",
+      "h1 = 32'h0d0c0b0a, h2 = 32'h0a0b0c0d",
+      "h1 = 32'h0a0b0c0d, h2 = 32'hb030d050",
+      "h1 = 32'h0a0b0c0d, h2 = 32'h0a0b0c0d"
+    ],
+    "answer": 0,
+    "explanation": "{>>{j}} 从左到右大端打包；{<<byte{j}} 按 byte（8 bit）为切片粒度从右到左倒序打包（字节序翻转）。",
+    "optionNotes": [
+      "正确：{>>{}} 保序大端打包，{<<byte{}} 按字节倒序。",
+      "错误：大端与小端方向弄反了。",
+      "错误：b030d050 是 {<<{j}}（按 1 bit 粒度完全倒序）的结果。",
+      "错误：{<<byte{}} 会倒置字节顺序。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-24",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.11 类型转换与流操作符 {\\>\\>{}} / {\\<\\<{}}",
+    "kind": "概念辨析",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "将整数变量 int c 转换为枚举类型 color_e color 时，以下哪种方式最安全规范？",
+    "code": null,
+    "options": [
+      "color = c;（直接隐式赋值）",
+      "color = color_e'(c);（静态强制转换）",
+      "if (!$cast(color, c)) $error(\"cast failed\");（动态转换检查）",
+      "color = {>>{c}};"
+    ],
+    "answer": 2,
+    "explanation": "整数→枚举在 SV 中必须显式转换；静态转换不做越界检查，而 $cast 会做合法性检查，失败时返回 0 且不修改目标变量。",
+    "optionNotes": [
+      "错误：SV 不允许将整数隐式直接赋值给枚举变量（枚举→整数可以）。",
+      "错误：静态转换不做运行时检查，即使 c 越界也不报错。",
+      "正确：$cast 是最安全的动态转换方式。",
+      "错误：流操作符不用于枚举合法性检查。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-25",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.12 枚举类型 enum",
+    "kind": "易错陷阱",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "关于 typedef enum {FIRST=1, SECOND, THIRD} ordinal_e; 的潜在隐患，说法正确的是？",
+    "code": null,
+    "options": [
+      "语法错误，枚举成员不能指定起始值 1",
+      "枚举变量默认初始化为 0，由于 0 不是合法枚举成员，未显式初始化时会导致初始状态非法",
+      "SECOND 和 THIRD 会自动变成 0 和 0",
+      "ordinal_e 不支持使用 .name() 打印状态名"
+    ],
+    "answer": 1,
+    "explanation": "枚举变量（基于默认 int 类型）在声明后默认初值为 0，工程中应确保 0 对应一个合法枚举名（例如预留 BAD_O=0 或 IDLE=0）。",
+    "optionNotes": [
+      "错误：SV 允许指定枚举值，未指定的后续成员自动 +1。",
+      "正确：应避免 0 不在枚举合法集合内。",
+      "错误：SECOND=2, THIRD=3。",
+      "错误：枚举类型均支持 .name() 方法。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-26",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.12 枚举类型 enum",
+    "kind": "代码分析",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "已知 typedef enum {RED, BLUE, GREEN} color_e; color_e c;，若当前 c = GREEN;，执行 c = c.next(); 后 c 的值是？",
+    "code": null,
+    "options": [
+      "GREEN（停留在最后一个值）",
+      "RED（环形绕回到第一个值）",
+      "未知态 X",
+      "运行时报错越界"
+    ],
+    "answer": 1,
+    "explanation": "SV 枚举类型的 .next() 和 .prev() 方法是环形绕回的，因此常用 do ... while (c != c.first()); 遍历所有枚举值。",
+    "optionNotes": [
+      "错误：不会停留在末尾。",
+      "正确：环形绕回到 RED（第一个枚举值）。",
+      "错误：基于 int 的枚举无 X 态且会自动绕回。",
+      "错误：.next() 不会报越界错误。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-27",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.14–2.15 字符串 string 与表达式位宽",
+    "kind": "概念辨析",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "关于 SystemVerilog 的 string 类型，以下说法错误的是？",
+    "code": null,
+    "options": [
+      "string 长度动态可变，不需要预先声明固定宽度",
+      "SV 的 string 像 C 语言一样以空字符 '\\0' 作为结尾",
+      "可以使用 {s1, s2} 直接拼接两个字符串",
+      "s.substr(start, end) 可以提取子串"
+    ],
+    "answer": 1,
+    "explanation": "与 C 语言字符数组不同，SystemVerilog 的 string 类型不以 '\\0' 结尾。",
+    "optionNotes": [
+      "正确描述：动态长度，使用非常灵活。",
+      "错误（本题答案）：SV 的 string 不以 '\\0' 结尾。",
+      "正确描述：支持直接拼接。",
+      "正确描述：substr(start, end) 返回指定区间子串。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-02-28",
+    "chapter": 2,
+    "category": "数据类型",
+    "knowledgePoint": "2.14–2.15 字符串 string 与表达式位宽",
+    "kind": "代码分析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "已知 bit one = 1'b1;，以下哪个 $display 语句打印出的二进制结果是 10（即十进制 2），而不是溢出成 0？",
+    "code": "bit one = 1'b1;",
+    "options": [
+      "$displayb(one + one);",
+      "$displayb(one + one + 2'b0);",
+      "$displayb(1'(one + one));",
+      "以上全部打印 10"
+    ],
+    "answer": 1,
+    "explanation": "表达式位宽由上下文最大位宽决定。one + one 是单比特运算，会溢出成 0；加上 2'b0（或写 2'(one) + one）可扩展为 2 位。",
+    "optionNotes": [
+      "错误：单比特 + 单比特 = 单比特，1+1 溢出成 0。",
+      "正确：加入 2'b0 将整个表达式位宽扩展到 2 bit，结果为 2'b10。",
+      "错误：强制转成 1 bit 依然会溢出为 0。",
+      "错误：只有 B 正确。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/数据类型与数组",
+    "relatedNoteTitle": "数据类型与数组笔记"
+  },
+  {
+    "id": "sv-mcq-03-01",
+    "chapter": 3,
+    "category": "过程语句和子程序",
+    "knowledgePoint": "3.1 过程语句与循环控制",
+    "kind": "概念辨析",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "关于 SystemVerilog 中 for 循环变量作用域及 ++/-- 运算符的说法，正确的是？",
+    "code": null,
+    "options": [
+      "for (int i = 0; i < 4; i++) 中定义的变量 i 属于全局作用域，循环结束后仍可访问",
+      "for (int i = 0; i < 4; i++) 中的 i 为循环局部变量，仅在当前 for 循环内有效",
+      "SystemVerilog 中不支持 break 和 continue 控制循环流程",
+      "do...while 循环至少执行 0 次循环体"
+    ],
+    "answer": 1,
+    "explanation": "SV 允许在 for 循环头直接声明局部变量 i，其作用域仅限于该循环内部，避免与其他循环的 i 冲突。",
+    "optionNotes": [
+      "错误：循环头内声明的 i 是局部变量，离开循环即不可见。",
+      "正确：这是 SV 相比 Verilog 的重要增强。",
+      "错误：SV 原生支持 break（跳出循环）和 continue（跳过本次剩余语句）。",
+      "错误：do...while 先执行再判断，至少执行 1 次。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/过程语句与子程序",
+    "relatedNoteTitle": "过程语句与子程序笔记"
+  },
+  {
+    "id": "sv-mcq-03-02",
+    "chapter": 3,
+    "category": "过程语句和子程序",
+    "knowledgePoint": "3.1 过程语句与循环控制",
+    "kind": "代码分析",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "执行以下代码后，输出结果是什么？",
+    "code": "initial begin\nfor (int i = 0; i < 5; i++) begin\nif (i == 2) continue;\nif (i == 4) break;\n$write(\"%0d\", i);\nend\nend",
+    "options": ["013", "0123", "0134", "01"],
+    "answer": 0,
+    "explanation": "i=2 时 continue 跳过打印，继续下一次迭代；i=4 时 break 直接终止整个循环，因此只打印 0、1、3。",
+    "optionNotes": [
+      "正确：0 打印，1 打印，2 跳过，3 打印，4 退出。",
+      "错误：未跳过 i==2。",
+      "错误：i==4 时已 break，不会打印 4。",
+      "错误：continue 不是 break，不会在 i==2 时退出循环。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/过程语句与子程序",
+    "relatedNoteTitle": "过程语句与子程序笔记"
+  },
+  {
+    "id": "sv-mcq-03-03",
+    "chapter": 3,
+    "category": "过程语句和子程序",
+    "knowledgePoint": "3.2–3.3 task、function 与 void function",
+    "kind": "概念辨析",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "关于 SystemVerilog 中 function 和 task 的区别，以下说法正确的是？",
+    "code": null,
+    "options": [
+      "function 内可以调用消耗仿真时间的 task",
+      "function 必须返回一个值，不能使用 void 声明",
+      "void function 无返回值且不消耗仿真时间，可以被 task 和 function 共同调用",
+      "task 可以通过 return expr; 返回一个表达式值"
+    ],
+    "answer": 2,
+    "explanation": "function 零仿真时间，不能耗时也不能调用耗时 task；void function 无返回值且灵活度高，可用于调试打印等零延时操作。",
+    "optionNotes": [
+      "错误：function 不能调用会耗时的 task。",
+      "错误：SV 支持 function void 声明无返回值函数。",
+      "正确：工程中推荐将不耗时的调试/打印子程序写成 function void。",
+      "错误：task 没有返回值，return; 只能用于提前退出，不能带表达式。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/过程语句与子程序",
+    "relatedNoteTitle": "过程语句与子程序笔记"
+  },
+  {
+    "id": "sv-mcq-03-04",
+    "chapter": 3,
+    "category": "过程语句和子程序",
+    "knowledgePoint": "3.2–3.3 task、function 与 void function",
+    "kind": "代码找茬",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "观察以下 function 定义，编译时最可能报错的原因是什么？",
+    "code": "function int get_data(input logic clk);\n@(posedge clk);\nreturn 1;\nendfunction",
+    "options": [
+      "function 不能使用 return 语句",
+      "function 中不能包含 @(posedge clk) 等消耗仿真时间的语句",
+      "function 的参数不能是 logic 类型",
+      "function 的返回值不能是 int 类型"
+    ],
+    "answer": 1,
+    "explanation": "function 必须在零仿真时间内完成，禁止出现 #、@、wait 等耗时控制语句（若确实需要等待时钟，应改为 task）。",
+    "optionNotes": [
+      "错误：SV 允许在 function 中使用 return expr;。",
+      "正确：@(posedge clk) 会消耗仿真时间，在 function 中非法。",
+      "错误：logic 完全可以作为 function 参数。",
+      "错误：int 是合法的返回值类型。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/过程语句与子程序",
+    "relatedNoteTitle": "过程语句与子程序笔记"
+  },
+  {
+    "id": "sv-mcq-03-05",
+    "chapter": 3,
+    "category": "过程语句和子程序",
+    "knowledgePoint": "3.4 子程序参数传递（input/output/inout/ref 与继承陷阱）",
+    "kind": "代码分析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "关于以下任务签名，参数 a 和 b 的方向和类型实际上是什么？",
+    "code": "task sticky(ref int array[50], int a, b);\n// ...\nendtask",
+    "options": [
+      "input int a, input int b",
+      "ref int a, ref int b",
+      "output int a, output int b",
+      "编译报错，必须显式写出方向"
+    ],
+    "answer": 1,
+    "explanation": "SV 参数列表中，后续省略方向的参数会继承前一个参数的方向（此处为 ref），这是极易踩坑的“参数继承陷阱”。",
+    "optionNotes": [
+      "错误：并不会自动回到默认的 input。",
+      "正确：a 和 b 会隐式继承前面的 ref 方向，工程中应始终显式写清每个参数的方向。",
+      "错误：前面是 ref，不是 output。",
+      "错误：语法合法，编译器通常不报错。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/过程语句与子程序",
+    "relatedNoteTitle": "过程语句与子程序笔记"
+  },
+  {
+    "id": "sv-mcq-03-06",
+    "chapter": 3,
+    "category": "过程语句和子程序",
+    "knowledgePoint": "3.4 子程序参数传递（input/output/inout/ref 与继承陷阱）",
+    "kind": "概念辨析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "为什么在将大型数组或需要实时可见修改的变量传给 task 时，推荐使用 ref 或 const ref 参数？",
+    "code": null,
+    "options": [
+      "因为 ref 参数会深复制一份数组，保证绝对安全",
+      "因为 ref 传递的是引用（地址），避免大数组值拷贝开销；加 const 可防止子程序意外修改实参",
+      "因为 ref 参数只能用于 static 存储类型的子程序",
+      "因为 const ref 可以让 function 合法地包含 #10 延时"
+    ],
+    "answer": 1,
+    "explanation": "ref 直接传递引用，零拷贝且修改对外部实时可见；const ref 既省拷贝又保护实参不被修改。",
+    "optionNotes": [
+      "错误：ref 不做拷贝，直接操作原变量。",
+      "正确：传递大数组时 const ref 是兼顾性能与安全的最佳实践。",
+      "错误：恰好相反，使用 ref 参数的子程序必须是 automatic 存储类型。",
+      "错误：与 function 不能耗时无关。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/过程语句与子程序",
+    "relatedNoteTitle": "过程语句与子程序笔记"
+  },
+  {
+    "id": "sv-mcq-03-07",
+    "chapter": 3,
+    "category": "过程语句和子程序",
+    "knowledgePoint": "3.5 局部数据存储（automatic vs static）",
+    "kind": "概念辨析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "关于 SystemVerilog 中子程序的默认存储类型，说法正确的是？",
+    "code": null,
+    "options": [
+      "module 中定义的 task/function 默认是 automatic，class 中的方法默认是 static",
+      "module 中定义的 task/function 默认是 static，class 中的方法默认是 automatic",
+      "所有 task/function 默认都是 automatic",
+      "static 子程序天然支持多线程并发重入且变量互不干扰"
+    ],
+    "answer": 1,
+    "explanation": "历史原因导致 module/interface 中的子程序默认为 static（共享一份局部变量），而 class 中的方法默认为 automatic（每次调用独立栈帧）。",
+    "optionNotes": [
+      "错误：恰好说反了。",
+      "正确：在 module 中编写可重入/递归子程序时，务必显式加上 automatic。",
+      "错误：module 内默认为 static。",
+      "错误：static 子程序的局部变量共享同一内存，多线程并发重入会互相覆盖。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/过程语句与子程序",
+    "relatedNoteTitle": "过程语句与子程序笔记"
+  },
+  {
+    "id": "sv-mcq-03-08",
+    "chapter": 3,
+    "category": "过程语句和子程序",
+    "knowledgePoint": "3.5 局部数据存储（automatic vs static）",
+    "kind": "代码找茬",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "以下模块内定义的 task 在并发被多个线程同时调用时会出现数据竞争，最正确的修复方式是？",
+    "code": "module tb;\ntask drive_pkt(int data);\nint tmp = data;\n#10;\n$display(\"tmp=%0d\", tmp);\nendtask\nendmodule",
+    "options": [
+      "将 task 改为 function",
+      "在 task 关键字后加上 automatic：task automatic drive_pkt(int data);",
+      "将 tmp 改为 static int tmp",
+      "将 #10 改为 #0"
+    ],
+    "answer": 1,
+    "explanation": "module 中的 task 默认为 static，两次并发调用会共享同一个 tmp；加上 automatic 后每次调用都有独立的 tmp。",
+    "optionNotes": [
+      "错误：function 中不能有 #10 延时。",
+      "正确：显式声明 automatic 是解决重入覆盖的标准方案。",
+      "错误：改成 static 会加重或保持共享竞争。",
+      "错误：#0 仍然会发生并发重入覆盖。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/过程语句与子程序",
+    "relatedNoteTitle": "过程语句与子程序笔记"
+  },
+  {
+    "id": "sv-mcq-03-09",
+    "chapter": 3,
+    "category": "过程语句和子程序",
+    "knowledgePoint": "3.6–3.7 默认参数、按名传参与时间精度",
+    "kind": "代码分析",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "已知函数 function void print_cfg(int a = 1, int b = 2, int c = 3);，以下哪种调用方式是正确的？",
+    "code": "function void print_cfg(int a = 1, int b = 2, int c = 3);\n$display(\"a=%0d b=%0d c=%0d\", a, b, c);\nendfunction",
+    "options": [
+      "print_cfg(.b(20));（按名传参，a 和 c 取默认值）",
+      "print_cfg(.d(20));",
+      "print_cfg(10, .a(20));",
+      "以上全部合法"
+    ],
+    "answer": 0,
+    "explanation": "SV 支持默认参数和按名传参（.arg(val)），可以只传入需要覆盖的参数；也可以用留空位置的写法 print_cfg(, 20) 跳过前面的参数。",
+    "optionNotes": [
+      "正确：a=1, b=20, c=3。",
+      "错误：print_cfg 没有名为 d 的形参。（补充：留空位置的写法 print_cfg(, 20) 是合法的，空位取默认值。）",
+      "错误：同时按位置和按名给同一参数 a 赋值是非法的。",
+      "错误：只有 A 正确。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/过程语句与子程序",
+    "relatedNoteTitle": "过程语句与子程序笔记"
+  },
+  {
+    "id": "sv-mcq-03-10",
+    "chapter": 3,
+    "category": "过程语句和子程序",
+    "knowledgePoint": "3.6–3.7 默认参数、按名传参与时间精度",
+    "kind": "概念辨析",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "关于 SystemVerilog 中的时间单位与 timeunit/timeprecision，说法错误的是？",
+    "code": null,
+    "options": [
+      "timeunit 1ns; timeprecision 1ps; 可直接写在 module/interface/program 内部",
+      "1.5ns 的时间字面量不依赖当前文件的 `timescale",
+      "`timescale 的编译顺序敏感，容易因为文件编译先后导致时间单位错乱",
+      "realtime 与 time 一样，只能保存整数时间值"
+    ],
+    "answer": 3,
+    "explanation": "time 是 64 位无符号整数，realtime 是实数，需要保留小数精度时用 realtime；带单位的时间字面量和 timeunit/timeprecision 比 `timescale 更不容易出错。",
+    "optionNotes": [
+      "正确描述：SV 支持模块级局部时间声明。",
+      "正确描述：显式带单位的时间字面量更安全。",
+      "正确描述：这是 `timescale 的典型缺陷。",
+      "正确选项（说法错误）：time 是 64 位无符号整数，只能存整数；realtime 是实数类型，可以保存带小数的时间值。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/过程语句与子程序",
+    "relatedNoteTitle": "过程语句与子程序笔记"
+  },
+  {
+    "id": "sv-mcq-04-01",
+    "chapter": 4,
+    "category": "连接设计和测试平台",
+    "knowledgePoint": "4.1–4.2 interface 与 modport 权限分工",
+    "kind": "概念辨析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "在验证平台中使用 interface 和 modport 时，下列说法正确的是？",
+    "code": null,
+    "options": [
+      "modport 的信号方向是站在 interface 自身的角度定义的",
+      "modport 用来区分不同使用者（DUT/TB/Monitor）能看到哪些信号以及访问方向",
+      "一个 interface 内部最多只能定义一个 modport",
+      "Monitor 连接总线时应该使用 output 方向驱动所有信号"
+    ],
+    "answer": 1,
+    "explanation": "modport 规定“谁能以什么方向访问”，方向是相对于连接该 modport 的模块视角；Monitor 只读不驱，应全为 input。",
+    "optionNotes": [
+      "错误：是站在使用者（连接的模块）角度定义的。",
+      "正确：可为 DUT、Driver、Monitor 分别定义不同的 modport。",
+      "错误：可按需定义多个 modport。",
+      "错误：Monitor 被动采样，应全部为 input。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/接口与测试平台连接",
+    "relatedNoteTitle": "接口与测试平台连接笔记"
+  },
+  {
+    "id": "sv-mcq-04-02",
+    "chapter": 4,
+    "category": "连接设计和测试平台",
+    "knowledgePoint": "4.1–4.2 interface 与 modport 权限分工",
+    "kind": "代码分析",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "在 arb_if 中定义了以下两个 modport，Monitor 应该连接哪个？",
+    "code": "interface arb_if(input bit clk);\nlogic [1:0] grant, request;\nlogic rst;\nmodport DUT (input request, rst, clk, output grant);\nmodport MON (input request, grant, rst, clk);\nendinterface",
+    "options": [
+      "DUT",
+      "MON",
+      "两个都可以，Monitor 会自动忽略 output",
+      "必须把 rst 改为 output 才能让 Monitor 使用"
+    ],
+    "answer": 1,
+    "explanation": "Monitor 只观察不驱动信号，连接全 input 的 MON modport 可在编译期防止误驱动 DUT 信号。",
+    "optionNotes": [
+      "错误：DUT modport 对 grant 有 output 驱动权限。",
+      "正确：全 input 符合 Monitor 被动采样原则。",
+      "错误：不会自动忽略，误驱动会导致多驱动冲突。",
+      "错误：Monitor 不应驱动复位信号。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/接口与测试平台连接",
+    "relatedNoteTitle": "接口与测试平台连接笔记"
+  },
+  {
+    "id": "sv-mcq-04-03",
+    "chapter": 4,
+    "category": "连接设计和测试平台",
+    "knowledgePoint": "4.3 clocking block 同步采样与驱动",
+    "kind": "概念辨析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "关于 SystemVerilog 中 clocking block 的默认偏斜（skew），以下说法正确的是？",
+    "code": null,
+    "options": [
+      "input 默认 #0，output 默认 #1step",
+      "input 默认 #1step（上一时间片末尾采样），output 默认 #0（当前时钟沿驱动）",
+      "input 和 output 默认都是 #1ns",
+      "clocking block 只能用于组合逻辑异步信号采样"
+    ],
+    "answer": 1,
+    "explanation": "默认 input #1step 在时钟有效沿到来前的稳定区域采样旧值；默认 output #0 在当前沿驱动，有效消除同步竞争。",
+    "optionNotes": [
+      "错误：把默认值说反了。",
+      "正确：这是 SV 标准规定的默认值。",
+      "错误：默认不是固定绝对时间 #1ns。",
+      "错误：clocking block 专门用于同步信号采样和驱动。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/接口与测试平台连接",
+    "relatedNoteTitle": "接口与测试平台连接笔记"
+  },
+  {
+    "id": "sv-mcq-04-04",
+    "chapter": 4,
+    "category": "连接设计和测试平台",
+    "knowledgePoint": "4.3 clocking block 同步采样与驱动",
+    "kind": "代码分析",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "使用 clocking block cb 驱动信号 req 时，以下哪种写法是正确的同步驱动语法？",
+    "code": "clocking cb @(posedge clk);\noutput req;\ninput gnt;\nendclocking",
+    "options": [
+      "cb.req = 1'b1;（阻塞赋值）",
+      "cb.req <= 1'b1;（非阻塞赋值）",
+      "assign cb.req = 1'b1;",
+      "return cb.req;"
+    ],
+    "answer": 1,
+    "explanation": "驱动 clocking block 的 output 信号必须使用同步非阻塞赋值 <=。",
+    "optionNotes": [
+      "错误：SV 规定 clocking output 驱动必须用 <=。",
+      "正确：同步驱动的标准写法。",
+      "错误：不能用连续赋值 assign 驱动 clocking output。",
+      "错误：语法错误。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/接口与测试平台连接",
+    "relatedNoteTitle": "接口与测试平台连接笔记"
+  },
+  {
+    "id": "sv-mcq-04-05",
+    "chapter": 4,
+    "category": "连接设计和测试平台",
+    "knowledgePoint": "4.4 program 块与仿真调度区域",
+    "kind": "概念辨析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "SystemVerilog 引入 program 块的核心设计目的是什么？",
+    "code": null,
+    "options": [
+      "用来替代 module 描述可综合的 RTL 逻辑",
+      "将测试平台（Reactive 区域）与 DUT（Active 区域）在同一个时钟沿的执行顺序隔离开，减少竞争冒险",
+      "用来在验证平台中生成高频时钟信号",
+      "用来替代 class 实现面向对象编程"
+    ],
+    "answer": 1,
+    "explanation": "module 中的 RTL 在 Active 区域执行，program 在 Reactive 区域执行，避免同一时钟沿的读写竞争。",
+    "optionNotes": [
+      "错误：program 不可综合，只用于验证。",
+      "正确：核心目标是分离测试平台与设计代码的调度区域。",
+      "错误：时钟发生器必须放在 module 中，放在 program 会产生竞争。",
+      "错误：program 是静态容器，不能替代 class。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/接口与测试平台连接",
+    "relatedNoteTitle": "接口与测试平台连接笔记"
+  },
+  {
+    "id": "sv-mcq-04-06",
+    "chapter": 4,
+    "category": "连接设计和测试平台",
+    "knowledgePoint": "4.4 program 块与仿真调度区域",
+    "kind": "易错陷阱",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "以下哪段代码在 program 块中是合法的？",
+    "code": null,
+    "options": [
+      "always @(posedge clk) req <= 1'b1;",
+      "module sub(); endmodule（在 program 内例化子模块）",
+      "initial begin @(cb); cb.req <= 1'b1; end",
+      "always_comb gnt_q = gnt;"
+    ],
+    "answer": 2,
+    "explanation": "program 块中只能用 initial/final 等结构，禁止 always 系列过程块，也不能例化 module；时钟发生器通常放在顶层 module 中。",
+    "optionNotes": [
+      "错误：program 块中不允许写 always。",
+      "错误：program 不能包含/例化 module。",
+      "正确：program 中使用 initial 配合 clocking block 驱动刺激是标准用法。",
+      "错误：always、always_comb、always_ff、always_latch 都不能出现在 program 块中。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/接口与测试平台连接",
+    "relatedNoteTitle": "接口与测试平台连接笔记"
+  },
+  {
+    "id": "sv-mcq-04-07",
+    "chapter": 4,
+    "category": "连接设计和测试平台",
+    "knowledgePoint": "4.5 virtual interface 句柄桥接",
+    "kind": "概念辨析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "在基于 class 的验证平台（如 Driver/Monitor）中，必须使用 virtual interface 的根本原因是？",
+    "code": null,
+    "options": [
+      "普通 interface 不支持放 clocking block",
+      "interface 是编译展开阶段创建的静态结构，而 class 是运行时动态对象，只能通过 virtual interface 句柄桥接",
+      "virtual interface 会自动复制一份硬件信号",
+      "不使用 virtual interface 就不能在顶层例化 DUT"
+    ],
+    "answer": 1,
+    "explanation": "静态层次（module/interface）与动态世界（class）之间的唯一桥梁就是 virtual interface 句柄。",
+    "optionNotes": [
+      "错误：普通 interface 支持 clocking block。",
+      "正确：本质是静态到动态的句柄引用。",
+      "错误：只是句柄，不复制硬件。",
+      "错误：module 之间直接连接静态 interface。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/接口与测试平台连接",
+    "relatedNoteTitle": "接口与测试平台连接笔记"
+  },
+  {
+    "id": "sv-mcq-04-08",
+    "chapter": 4,
+    "category": "连接设计和测试平台",
+    "knowledgePoint": "4.5 virtual interface 句柄桥接",
+    "kind": "代码找茬",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "如果 Driver 中的 virtual my_if vif; 忘记在 tb_top 中赋值绑定，运行时调用 vif.cb.req <= 1; 会发生什么？",
+    "code": "class Driver;\nvirtual my_if vif;\ntask run();\nvif.cb.req <= 1'b1;\nendtask\nendclass",
+    "options": [
+      "自动绑定到顶层唯一的 my_if 实例",
+      "运行时报空句柄访问错误（Null object access）",
+      "静默忽略该赋值语句",
+      "编译期直接报错"
+    ],
+    "answer": 1,
+    "explanation": "未绑定的 virtual interface 句柄默认值为 null，解引用时会触发 Null object access 运行时错误。",
+    "optionNotes": [
+      "错误：SV 不会自动绑定 interface。",
+      "正确：工程中常在使用前断言 if (vif == null) $fatal(...);",
+      "错误：不会静默忽略。",
+      "错误：语法合法，编译期不会报错。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/接口与测试平台连接",
+    "relatedNoteTitle": "接口与测试平台连接笔记"
+  },
+  {
+    "id": "sv-mcq-05-01",
+    "chapter": 5,
+    "category": "面向对象基础",
+    "knowledgePoint": "5.1–5.3 句柄、对象与 new() 构造函数",
+    "kind": "代码分析",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "执行以下代码后，t1.addr 和 t2.addr 的值分别是？",
+    "code": "Transaction t1, t2;\ninitial begin\nt1 = new();\nt1.addr = 32'h10;\nt2 = t1;\nt2.addr = 32'h20;\nend",
+    "options": [
+      "t1.addr = 32'h10, t2.addr = 32'h20",
+      "t1.addr = 32'h20, t2.addr = 32'h20",
+      "t1.addr = 32'h00, t2.addr = 32'h20",
+      "编译报错，不能用 t2 = t1 赋值"
+    ],
+    "answer": 1,
+    "explanation": "t2 = t1; 是句柄赋值，不创建新对象；t1 和 t2 指向同一块对象内存，修改 t2.addr 会同步改变 t1.addr。",
+    "optionNotes": [
+      "错误：这是对象值拷贝的行为，SV 句柄赋值不拷贝对象。",
+      "正确：两个句柄共享同一个对象。",
+      "错误：t1 指向的对象被改为了 32'h20。",
+      "错误：同类型句柄赋值完全合法。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/面向对象基础与对象复制",
+    "relatedNoteTitle": "面向对象基础与对象复制笔记"
+  },
+  {
+    "id": "sv-mcq-05-02",
+    "chapter": 5,
+    "category": "面向对象基础",
+    "knowledgePoint": "5.1–5.3 句柄、对象与 new() 构造函数",
+    "kind": "易错陷阱",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "创建句柄数组 Transaction tr_arr[5]; 后，若未循环执行 tr_arr[i] = new(); 就直接访问 tr_arr[0].addr，会出现什么结果？",
+    "code": null,
+    "options": [
+      "正常访问，默认值为 0",
+      "运行时报 Null object access 错误",
+      "自动调用一次 new() 后返回默认值",
+      "编译期直接报错"
+    ],
+    "answer": 1,
+    "explanation": "SV 中只有“句柄数组”，没有自动构造的“对象数组”；每个元素初始都是 null，必须显式逐个 new()。",
+    "optionNotes": [
+      "错误：句柄为 null 时不能访问成员。",
+      "正确：这是 SV 面向对象最常见的运行时报错之一。",
+      "错误：SV 不会隐式调用构造函数。",
+      "错误：语法合法，属于运行时错误。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/面向对象基础与对象复制",
+    "relatedNoteTitle": "面向对象基础与对象复制笔记"
+  },
+  {
+    "id": "sv-mcq-05-03",
+    "chapter": 5,
+    "category": "面向对象基础",
+    "knowledgePoint": "5.4 this 指针与 static 静态成员",
+    "kind": "概念辨析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "关于类中 static 属性和 static 方法的说法，正确的是？",
+    "code": null,
+    "options": [
+      "static 属性每调用一次 new() 就会重新创建一份副本",
+      "static 属性属于类本身，所有对象共享同一份（常用于对象计数或生成唯一 ID）",
+      "static 方法内部可以直接访问非静态成员变量",
+      "必须先用 new() 创建对象后，才能通过句柄调用 static 方法"
+    ],
+    "answer": 1,
+    "explanation": "static 成员属于类而不是单个实例，无需创建对象即可通过 类名::成员 访问；static 方法只能访问 static 成员。",
+    "optionNotes": [
+      "错误：所有实例共享同一份 static 属性。",
+      "正确：这是统计创建对象总数/分配 ID 的经典做法。",
+      "错误：static 方法没有 this 指针，不能直接访问非静态成员。",
+      "错误：可直接用 ClassName::static_method() 调用。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/面向对象基础与对象复制",
+    "relatedNoteTitle": "面向对象基础与对象复制笔记"
+  },
+  {
+    "id": "sv-mcq-05-04",
+    "chapter": 5,
+    "category": "面向对象基础",
+    "knowledgePoint": "5.4 this 指针与 static 静态成员",
+    "kind": "代码分析",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "执行以下含 static 计数器的代码后，两次打印的 id 分别是多少？",
+    "code": "class Packet;\nstatic int count = 0;\nint id;\nfunction new();\nid = count++;\nendfunction\nendclass\nPacket p1 = new();\nPacket p2 = new();",
+    "options": [
+      "p1.id = 0, p2.id = 0",
+      "p1.id = 0, p2.id = 1",
+      "p1.id = 1, p2.id = 2",
+      "p1.id = 1, p2.id = 1"
+    ],
+    "answer": 1,
+    "explanation": "count 为 static 共享变量，初始 0；p1 构造时先赋 0 再自增为 1；p2 构造时先赋 1 再自增为 2。",
+    "optionNotes": [
+      "错误：count 是静态共享的，不会每次重置为 0。",
+      "正确：后置自增先取值后加 1。",
+      "错误：那是前置自增 ++count 的结果。",
+      "错误：p1 与 p2 获得的 id 不同。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/面向对象基础与对象复制",
+    "relatedNoteTitle": "面向对象基础与对象复制笔记"
+  },
+  {
+    "id": "sv-mcq-05-05",
+    "chapter": 5,
+    "category": "面向对象基础",
+    "knowledgePoint": "5.5 浅复制（new src）与深复制（copy()）",
+    "kind": "代码分析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "假设 Transaction 内含子对象句柄 Statistics stats;。执行以下代码后，src.stats.startT 的值是？",
+    "code": "Transaction src = new();\nsrc.stats.startT = 10;\nTransaction dst = new src;\ndst.stats.startT = 96;",
+    "options": ["10", "96", "0", "编译报错，不支持 new src 语法"],
+    "answer": 1,
+    "explanation": "new src 是浅复制，只复制了顶层对象，内部的 stats 句柄仍指向同一个子对象，因此改 dst.stats.startT 会影响 src。",
+    "optionNotes": [
+      "错误：只有自定义深复制 copy() 并在内部调用 stats.copy() 才能保持 10。",
+      "正确：两边共享同一个 Statistics 对象。",
+      "错误：不会被清零。",
+      "错误：new src 是合法的 SV 浅复制语法。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/面向对象基础与对象复制",
+    "relatedNoteTitle": "面向对象基础与对象复制笔记"
+  },
+  {
+    "id": "sv-mcq-05-06",
+    "chapter": 5,
+    "category": "面向对象基础",
+    "knowledgePoint": "5.5 浅复制（new src）与深复制（copy()）",
+    "kind": "概念辨析",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "在验证平台中实现真正的深复制（Deep Copy），最规范的做法是？",
+    "code": null,
+    "options": [
+      "直接写 dst = src;",
+      "直接写 dst = new src;",
+      "在类中自定义 copy() 函数，new 新对象后复制基本变量，并递归调用子对象的 copy()",
+      "将所有成员变量声明为 static"
+    ],
+    "answer": 2,
+    "explanation": "SV 没有内置的递归深复制机制，必须手动实现 copy() 方法逐层复制子对象。",
+    "optionNotes": [
+      "错误：这只是句柄赋值。",
+      "错误：这只是浅复制。",
+      "正确：UVM 中 do_copy() 也是基于这一思想。",
+      "错误：static 会让所有对象共享同一份数据。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/面向对象基础与对象复制",
+    "relatedNoteTitle": "面向对象基础与对象复制笔记"
+  },
+  {
+    "id": "sv-mcq-06-01",
+    "chapter": 6,
+    "category": "随机化",
+    "knowledgePoint": "6.1–6.2 rand、randc 与 randomize() 流程",
+    "kind": "概念辨析",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "关于 rand 与 randc 的区别，说法正确的是？",
+    "code": null,
+    "options": [
+      "randc 允许在遍历完所有可能值之前重复出现相同的值",
+      "randc 是周期性随机（遍历所有合法值一轮后才会重复），适合小位宽不重复枚举",
+      "randc 可以修饰 string 和动态数组",
+      "randomize() 失败时会把所有 rand 变量自动清零"
+    ],
+    "answer": 1,
+    "explanation": "randc（random cyclic）像洗牌一样，保证一轮内所有合法值不重复出现；它不能用于过大位宽或动态数组。",
+    "optionNotes": [
+      "错误：那是 rand 的行为。",
+      "正确：常用于寄存器地址轮询等小范围无重复场景。",
+      "错误：randc 仅支持位向量和枚举类型。",
+      "错误：randomize() 失败返回 0，变量保持原值不变。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/约束随机与数组随机化",
+    "relatedNoteTitle": "约束随机与数组随机化笔记"
+  },
+  {
+    "id": "sv-mcq-06-02",
+    "chapter": 6,
+    "category": "随机化",
+    "knowledgePoint": "6.1–6.2 rand、randc 与 randomize() 流程",
+    "kind": "代码分析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "执行 obj.randomize() 时，以下三个步骤的先后顺序是？",
+    "code": null,
+    "options": [
+      "约束求解 → pre_randomize() → post_randomize()",
+      "pre_randomize() → 约束求解 → post_randomize()",
+      "pre_randomize() → post_randomize() → 约束求解",
+      "post_randomize() → 约束求解 → pre_randomize()"
+    ],
+    "answer": 1,
+    "explanation": "randomize() 自动先调 pre_randomize() 做准备，再求解约束；若求解成功再调 post_randomize() 做后处理（如计算 CRC）。",
+    "optionNotes": [
+      "错误：顺序不对。",
+      "正确：标准三步执行流。",
+      "错误：post_randomize() 必须在求解成功之后。",
+      "错误：顺序完全颠倒。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/约束随机与数组随机化",
+    "relatedNoteTitle": "约束随机与数组随机化笔记"
+  },
+  {
+    "id": "sv-mcq-06-03",
+    "chapter": 6,
+    "category": "随机化",
+    "knowledgePoint": "6.3 约束块（inside、dist、蕴含 -\\>、if-else）",
+    "kind": "易错陷阱",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "关于 inside {0, 0, 1} 和 dist {0 := 2, 1 := 1}，以下说法正确的是？",
+    "code": null,
+    "options": [
+      "两者完全等价，0 出现的概率都是 2/3",
+      "inside 集合具有互异性，重复写 0 不会增加 0 的概率；加权必须使用 dist",
+      "dist 中 := 和 :/ 的含义完全相同",
+      "dist 约束可以用在 if 条件表达式内部"
+    ],
+    "answer": 1,
+    "explanation": "inside 只判断成员资格（互异），重复元素无效；加权必须用 dist，其中 := 表示每个值权重相同，:/ 表示整个区间均分权重。",
+    "optionNotes": [
+      "错误：inside 中 0 的概率仍是 1/2。",
+      "正确：这是约束随机化的高频考点。",
+      "错误：:= 是单值权重，:/ 是区间总权重均分。",
+      "错误：dist 不能出现在 if/-> 等条件内部。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/约束随机与数组随机化",
+    "relatedNoteTitle": "约束随机与数组随机化笔记"
+  },
+  {
+    "id": "sv-mcq-06-04",
+    "chapter": 6,
+    "category": "随机化",
+    "knowledgePoint": "6.3 约束块（inside、dist、蕴含 -\\>、if-else）",
+    "kind": "代码分析",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "关于以下 dist 约束，数值 1、2、3 各自的权重分别是多少？",
+    "code": "rand bit [1:0] x;\nconstraint c { x dist {0 := 2, [1:3] :/ 6}; }",
+    "options": [
+      "1 占 6，2 占 6，3 占 6",
+      "1 占 2，2 占 2，3 占 2",
+      "1 占 1，2 占 2，3 占 3",
+      "编译报错，dist 不能混合 := 和 :/"
+    ],
+    "answer": 1,
+    "explanation": ":/ 表示将区间总权重 6 平均分配给区间内的 3 个元素（1、2、3），每个元素权重为 6/3 = 2。",
+    "optionNotes": [
+      "错误：那是 := 的结果。",
+      "正确：总权重 6 均分为 2、2、2。",
+      "错误：不会递增分配。",
+      "错误：dist 完全允许混合使用 := 和 :/。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/约束随机与数组随机化",
+    "relatedNoteTitle": "约束随机与数组随机化笔记"
+  },
+  {
+    "id": "sv-mcq-06-05",
+    "chapter": 6,
+    "category": "随机化",
+    "knowledgePoint": "6.4 solve...before 与 randomize() with {}",
+    "kind": "概念辨析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "关于约束块中的 solve a before b;，以下说法最准确的是？",
+    "code": null,
+    "options": [
+      "它会删除一部分原本合法的解组合",
+      "它不改变合法解集合，但会改变各合法解出现的概率分布",
+      "它会导致约束变成单向赋值，不能再反向求解",
+      "它可以同时给两个互相依赖的变量写 solve a before b; 和 solve b before a;"
+    ],
+    "answer": 1,
+    "explanation": "solve...before 只改变求解先后顺序从而调整概率分布，绝不增减合法解总数，且不能形成循环依赖。",
+    "optionNotes": [
+      "错误：不改变合法解集合。",
+      "正确：面试高频标准结论。",
+      "错误：约束仍然是声明式双向求解的。",
+      "错误：循环依赖会报约束错误。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/约束随机与数组随机化",
+    "relatedNoteTitle": "约束随机与数组随机化笔记"
+  },
+  {
+    "id": "sv-mcq-06-06",
+    "chapter": 6,
+    "category": "随机化",
+    "knowledgePoint": "6.4 solve...before 与 randomize() with {}",
+    "kind": "易错陷阱",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "当类中已有硬约束 constraint c { addr < 100; }，调用 obj.randomize() with { addr > 200; } 会发生什么？",
+    "code": null,
+    "options": [
+      "with {} 自动覆盖类中的硬约束，addr 随机为大于 200 的值",
+      "约束冲突，randomize() 失败返回 0，addr 保持原值",
+      "addr 被自动截断为 100",
+      "with {} 只在第一次调用时生效"
+    ],
+    "answer": 1,
+    "explanation": "randomize() with {} 只能追加约束（求交集），不能覆盖已有硬约束；若需替换必须先用 c.constraint_mode(0) 关闭旧约束。",
+    "optionNotes": [
+      "错误：with {} 不能覆盖已有硬约束（除非原约束声明为 soft）。",
+      "正确：产生矛盾导致求解失败。",
+      "错误：求解器不会做饱和截断。",
+      "错误：每次调用都会参与本次求解。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/约束随机与数组随机化",
+    "relatedNoteTitle": "约束随机与数组随机化笔记"
+  },
+  {
+    "id": "sv-mcq-07-01",
+    "chapter": 7,
+    "category": "线程与通信",
+    "knowledgePoint": "7.1 fork...join / join_any / join_none 与 wait fork",
+    "kind": "代码分析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "执行以下代码，仿真器最终打印的输出结果是？",
+    "code": "initial begin\nfor (int i = 0; i < 3; i++) begin\nfork\n$write(\"%0d\", i);\njoin_none\nend\nwait fork;\nend",
+    "options": ["012", "222", "333", "随机顺序打印 0、1、2"],
+    "answer": 2,
+    "explanation": "join_none 子线程在父线程遇阻塞（wait fork）前不启动，此时循环已结束且共享变量 i==3，全部打印 3。",
+    "optionNotes": [
+      "错误：需在循环内加 automatic int j = i; 快照并打印 j。",
+      "错误：退出循环时 i 是 3 不是 2。",
+      "正确：经典的 fork...join_none 共享循环变量陷阱。",
+      "错误：未捕获循环变量快照。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/线程控制与进程间通信",
+    "relatedNoteTitle": "线程控制与进程间通信笔记"
+  },
+  {
+    "id": "sv-mcq-07-02",
+    "chapter": 7,
+    "category": "线程与通信",
+    "knowledgePoint": "7.1 fork...join / join_any / join_none 与 wait fork",
+    "kind": "概念辨析",
+    "difficulty": "基础",
+    "type": "single_choice",
+    "question": "关于 fork...join、fork...join_any 和 fork...join_none 的等待行为，说法正确的是？",
+    "code": null,
+    "options": [
+      "join_any 会等待所有子线程全部结束才继续执行父线程",
+      "join_none 不会等待任何子线程，父线程立即继续向下执行",
+      "disable fork 会等待所有子线程自然结束",
+      "wait fork 只会终止当前进程启动的子线程"
+    ],
+    "answer": 1,
+    "explanation": "join 等全部；join_any 等任意一个；join_none 一个都不等，立刻往下走。",
+    "optionNotes": [
+      "错误：等全部的是 join。",
+      "正确：子线程将在父线程下一次阻塞或结束时才开始调度。",
+      "错误：disable fork 是强行终止子线程，不是等待。",
+      "错误：wait fork 是等待所有子线程结束，不终止线程。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/线程控制与进程间通信",
+    "relatedNoteTitle": "线程控制与进程间通信笔记"
+  },
+  {
+    "id": "sv-mcq-07-03",
+    "chapter": 7,
+    "category": "线程与通信",
+    "knowledgePoint": "7.2–7.4 event、semaphore 与 mailbox",
+    "kind": "概念辨析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "关于 event 的 @e 与 wait(e.triggered()) 的区别，以下说法正确的是？",
+    "code": null,
+    "options": [
+      "@e 是电平敏感，不会错过同一时间片内已触发的事件",
+      "wait(e.triggered()) 是电平敏感，只要同一时间片内触发过就会通过，适合防止竞争错过事件",
+      "在零延时的 forever 循环中使用 wait(e.triggered()) 非常安全",
+      "->e 是非阻塞触发，->>e 是阻塞触发"
+    ],
+    "answer": 1,
+    "explanation": "wait(e.triggered()) 可避免同一时间片内 @e 因先后顺序导致的死锁/漏触发，但不能放在零延时 forever 循环里。",
+    "optionNotes": [
+      "错误：@e 是边沿敏感，容易错过先触发的事件。",
+      "正确：工程中常用 wait(e.triggered()) 解决同一 time slot 的同步竞争。",
+      "错误：同一 time slot 内 e.triggered() 始终为真，零延时 forever 会死循环。",
+      "错误：->e 是阻塞立即触发，->>e 是非阻塞触发。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/线程控制与进程间通信",
+    "relatedNoteTitle": "线程控制与进程间通信笔记"
+  },
+  {
+    "id": "sv-mcq-07-04",
+    "chapter": 7,
+    "category": "线程与通信",
+    "knowledgePoint": "7.2–7.4 event、semaphore 与 mailbox",
+    "kind": "易错陷阱",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "使用 mailbox 向 Driver 传递事务对象 Transaction 时，以下哪种写法会导致所有收到的事务内容都变成最后一次随机化的值？",
+    "code": null,
+    "options": [
+      "在循环内部每次调用 tr = new(); 再随机化并 put(tr)",
+      "在循环外部只调用一次 tr = new();，循环内反复修改 tr 并 put(tr)",
+      "使用 mailbox #(Transaction) 声明参数化邮箱",
+      "在 Driver 端调用 mbx.get(tr) 接收"
+    ],
+    "answer": 1,
+    "explanation": "mailbox 传递的是对象句柄，不是对象拷贝。若循环外只 new() 一次，邮箱里所有条目都指向同一块内存。",
+    "optionNotes": [
+      "正确做法：每次 new() 新对象可确保相互独立。",
+      "错误写法（本题答案）：所有句柄指向同一对象，后一次修改会覆盖前一次。",
+      "正确做法：参数化 mailbox 能在编译期做类型检查。",
+      "正确做法：get() 为阻塞获取。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/线程控制与进程间通信",
+    "relatedNoteTitle": "线程控制与进程间通信笔记"
+  },
+  {
+    "id": "sv-mcq-08-01",
+    "chapter": 8,
+    "category": "面向对象进阶",
+    "knowledgePoint": "8.1–8.2 继承、super 与多态（virtual 方法）",
+    "kind": "代码分析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "若基类 Transaction 中的 display() 未声明为 virtual，但派生类 BadTr 重写了 display()，执行 tr.display(); 会调用哪个版本？",
+    "code": "Transaction tr;\nBadTr bad = new();\ntr = bad;\ntr.display();",
+    "options": [
+      "BadTr::display()（按实际对象类型）",
+      "Transaction::display()（按句柄静态类型）",
+      "编译报错，不能将派生类句柄赋给基类句柄",
+      "运行时报错，需使用 $cast"
+    ],
+    "answer": 1,
+    "explanation": "只有基类方法加了 virtual 关键字，运行时才会动态绑定到实际对象类型（BadTr）；否则按句柄静态类型（Transaction）调用。",
+    "optionNotes": [
+      "错误：未声明 virtual，不触发多态动态绑定。",
+      "正确：面试高频必考结论。",
+      "错误：向上赋值（派生类 → 基类）合法。",
+      "错误：向下转换（基类 → 派生类）才需要 $cast。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/继承多态与验证平台复用",
+    "relatedNoteTitle": "继承多态与验证平台复用笔记"
+  },
+  {
+    "id": "sv-mcq-08-02",
+    "chapter": 8,
+    "category": "面向对象进阶",
+    "knowledgePoint": "8.1–8.2 继承、super 与多态（virtual 方法）",
+    "kind": "概念辨析",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "关于基类句柄向下转换（基类句柄 → 派生类句柄）与 $cast 的说法，正确的是？",
+    "code": null,
+    "options": [
+      "可以直接用 bad = tr; 赋值，编译器会自动检查类型",
+      "必须使用 $cast(bad, tr);，且只有当 tr 实际指向 BadTr（或其子类）对象时才会成功",
+      "$cast 失败时一定会让仿真立即崩溃退出（即使放在 if 条件中）",
+      "派生类构造函数中，super.new() 可以写在任意位置"
+    ],
+    "answer": 1,
+    "explanation": "向下转换必须使用 $cast(dst, src)；当 $cast 作为函数放在 if 中时，失败返回 0 而不会直接终止仿真。",
+    "optionNotes": [
+      "错误：直接赋值 bad = tr 会报编译错误。",
+      "正确：这是类型安全的动态向下转换。",
+      "错误：作为函数调用（if (!$cast(...))）时只返回 0 不崩溃。",
+      "错误：显式调用 super.new() 必须是派生类 new() 的第一条语句；若基类 new() 无必填参数，编译器会自动隐式调用。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/继承多态与验证平台复用",
+    "relatedNoteTitle": "继承多态与验证平台复用笔记"
+  },
+  {
+    "id": "sv-mcq-08-03",
+    "chapter": 8,
+    "category": "面向对象进阶",
+    "knowledgePoint": "8.3–8.4 抽象类（virtual class）、pure virtual 与蓝图模式",
+    "kind": "概念辨析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "关于 virtual class、pure virtual 与 extern virtual 的说法，正确的是？",
+    "code": null,
+    "options": [
+      "virtual class 可以直接通过 new() 实例化",
+      "pure virtual 方法只有原型没有实现，强制非抽象派生类必须实现它",
+      "extern virtual 和 pure virtual 一样，都不含方法体",
+      "pure virtual 方法可以写在普通非抽象类中"
+    ],
+    "answer": 1,
+    "explanation": "抽象类（virtual class）不能直接实例化；pure virtual 规定接口契约，强制子类实现；extern virtual 只是把实现写在类外。",
+    "optionNotes": [
+      "错误：抽象类只能被继承，不能直接 new()。",
+      "正确：用于规范整个验证平台事务基类接口。",
+      "错误：extern virtual 有具体实现（写在类外）。",
+      "错误：pure virtual 只能出现在 virtual class 抽象类中。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/继承多态与验证平台复用",
+    "relatedNoteTitle": "继承多态与验证平台复用笔记"
+  },
+  {
+    "id": "sv-mcq-08-04",
+    "chapter": 8,
+    "category": "面向对象进阶",
+    "knowledgePoint": "8.3–8.4 抽象类（virtual class）、pure virtual 与蓝图模式",
+    "kind": "场景应用",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "在 SV 验证平台的蓝图模式（Blueprint Pattern）中，Generator 每次随机化 blueprint 后发送给 Driver 前，关键的一步是？",
+    "code": null,
+    "options": [
+      "直接把 blueprint 句柄 put 进 mailbox",
+      "调用 blueprint.copy() 创建一个独立副本，再将副本 put 进 mailbox",
+      "将 blueprint 声明为 const",
+      "调用 blueprint.constraint_mode(0)"
+    ],
+    "answer": 1,
+    "explanation": "蓝图模式通过多态让用户无需修改 Generator 即可替换事务类型；发送前必须 copy() 副本，避免下次随机化覆盖已发送数据。",
+    "optionNotes": [
+      "错误：会导致队列里所有事务被下次随机化篡改。",
+      "正确：确保每笔发出的事务相互独立。",
+      "错误：const 对象无法再次 randomize()。",
+      "错误：关闭约束与独立副本无关。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/继承多态与验证平台复用",
+    "relatedNoteTitle": "继承多态与验证平台复用笔记"
+  },
+  {
+    "id": "sv-mcq-09-01",
+    "chapter": 9,
+    "category": "功能覆盖率",
+    "knowledgePoint": "9.1–9.2 代码覆盖率 vs 功能覆盖率与 covergroup 实例化",
+    "kind": "概念辨析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "关于代码覆盖率（Code Coverage）与功能覆盖率（Functional Coverage）的关系，下列说法正确的是？",
+    "code": null,
+    "options": [
+      "代码覆盖率 100% 说明功能覆盖率也一定接近 100%",
+      "功能覆盖率 100% 说明 RTL 每一行代码都一定被执行过",
+      "两者衡量维度不同：代码覆盖率看 RTL 执行痕迹，功能覆盖率看验证计划目标，不能互相推出",
+      "两者都由仿真器自动生成，无需验证工程师编写代码"
+    ],
+    "answer": 2,
+    "explanation": "代码覆盖率由工具自动统计，反映“测了多少代码”；功能覆盖率需工程师编写 covergroup，反映“测了多少设计功能”。",
+    "optionNotes": [
+      "错误：漏写的逻辑（如漏写复位）行覆盖率可能 100%，但功能覆盖率很低。",
+      "错误：可能存在冗余/死代码未被覆盖。",
+      "正确：必须同时收敛才算验证完备。",
+      "错误：功能覆盖率需要工程师根据 Spec 手动建模。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/功能覆盖率与交叉覆盖",
+    "relatedNoteTitle": "功能覆盖率与交叉覆盖笔记"
+  },
+  {
+    "id": "sv-mcq-09-02",
+    "chapter": 9,
+    "category": "功能覆盖率",
+    "knowledgePoint": "9.1–9.2 代码覆盖率 vs 功能覆盖率与 covergroup 实例化",
+    "kind": "易错陷阱",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "在类中定义了 covergroup CovPort;，若忘记在构造函数 new() 中执行 CovPort = new();，结果会怎样？",
+    "code": null,
+    "options": [
+      "仿真器自动创建 covergroup 实例并正常采样",
+      "编译正常，但不会产生任何覆盖率实例与报告",
+      "覆盖率默认显示 100%",
+      "编译直接报错"
+    ],
+    "answer": 1,
+    "explanation": "类内定义的 covergroup 必须显式调用 new() 实例化，否则不会分配对象也不会收集任何覆盖率。",
+    "optionNotes": [
+      "错误：不会自动实例化。",
+      "正确：这是新人排查覆盖率为空时的常见原因。",
+      "错误：不会显示 100%。",
+      "错误：属于合法语法。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/功能覆盖率与交叉覆盖",
+    "relatedNoteTitle": "功能覆盖率与交叉覆盖笔记"
+  },
+  {
+    "id": "sv-mcq-09-03",
+    "chapter": 9,
+    "category": "功能覆盖率",
+    "knowledgePoint": "9.3–9.5 bins（ignore/illegal）、cross 与 option.per_instance",
+    "kind": "概念辨析",
+    "difficulty": "面试高频",
+    "type": "single_choice",
+    "question": "在 coverpoint 中，关于 ignore_bins 和 illegal_bins 的区别，说法正确的是？",
+    "code": null,
+    "options": [
+      "ignore_bins 中的值一旦命中仿真立即报错；illegal_bins 只是不计入分母",
+      "ignore_bins 排除统计但不报错；illegal_bins 一旦命中即报告错误",
+      "两者都会计入覆盖率的分母",
+      "两者都不能用于 cross 交叉覆盖率"
+    ],
+    "answer": 1,
+    "explanation": "ignore_bins 用于剔除合法但不关心的取值（不入分母）；illegal_bins 用于捕获非法取值（命中即报错）。",
+    "optionNotes": [
+      "错误：把两者的作用说反了。",
+      "正确：标准概念区分。",
+      "错误：两者都不计入分母。",
+      "错误：两者都可用于 cross 中剔除无效/非法组合。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/功能覆盖率与交叉覆盖",
+    "relatedNoteTitle": "功能覆盖率与交叉覆盖笔记"
+  },
+  {
+    "id": "sv-mcq-09-04",
+    "chapter": 9,
+    "category": "功能覆盖率",
+    "knowledgePoint": "9.3–9.5 bins（ignore/illegal）、cross 与 option.per_instance",
+    "kind": "场景优化",
+    "difficulty": "进阶",
+    "type": "single_choice",
+    "question": "当多个实例共享同一 covergroup 类型，且希望在报告中分开查看每个实例各自的覆盖率时，应设置哪个选项？",
+    "code": null,
+    "options": [
+      "option.per_instance = 1;",
+      "option.auto_bin_max = 1;",
+      "option.weight = 0;",
+      "option.at_least = 0;"
+    ],
+    "answer": 0,
+    "explanation": "covergroup 默认按类型合并报告；设置 option.per_instance = 1 可单独统计和展示每个实例的覆盖率空洞。",
+    "optionNotes": [
+      "正确：用于多实例独立观测。",
+      "错误：auto_bin_max 控制自动建仓的最大数量。",
+      "错误：weight = 0 会让该组不计入总覆盖率权重。",
+      "错误：at_least 控制每个 bin 至少命中几次才算覆盖。"
+    ],
+    "relatedNote": "学习笔记/systemverilog/学习笔记/功能覆盖率与交叉覆盖",
+    "relatedNoteTitle": "功能覆盖率与交叉覆盖笔记"
+  }
+]
